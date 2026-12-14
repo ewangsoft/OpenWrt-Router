@@ -320,3 +320,6 @@ option table 'to_iKuaiRouter2'
 
 ## 24、串口监控程序
 涉及 `/etc/hostplus.d/usb/10-usb-device-hotplug` 及其中用到的 `/etc/config/sd2` 目录
+
+## 25、优化nf-conntrack连接跟踪超时时间
+具体配置在`/etc/sysctl.conf`文件中
