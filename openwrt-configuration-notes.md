@@ -323,3 +323,6 @@ option table 'to_iKuaiRouter2'
 
 ## 25、优化nf-conntrack连接跟踪超时时间
 具体配置在`/etc/sysctl.conf`文件中
+
+## 26、使用nft限制单IP并发连接数不超过600
+具体配置在`/etc/config/firewall_user/firewall_user_start.sh`文件中

@@ -1,3 +1,13 @@
+#使用nft限制单IP并发连接数不超过600
+nft delete table inet table_lan_connlimit 2>/dev/null || true  # 1. 清理旧表（可重复执行，不会冲突）
+nft add table inet table_lan_connlimit  # 2. 创建 IPv4&6 表
+nft add set inet table_lan_connlimit set_table_lan_connlimit_600_v4 '{ type ipv4_addr; size 65536; flags dynamic; }'  # 3. IPv4动态集合
+nft add set inet table_lan_connlimit set_table_lan_connlimit_600_v6 '{ type ipv6_addr; size 65536; flags dynamic; }'  # 3. IPv6动态集合：
+nft add counter inet table_lan_connlimit counter_table_lan_connlimit_over_600_drop  # 4. 创建计数器
+nft add chain inet table_lan_connlimit forward '{ type filter hook forward priority filter - 1; policy accept; }'  # 5. forward 基础链：priority filter - 1 先于 OpenWrt 默认 fw4 链执行
+nft add rule inet table_lan_connlimit forward 'ip saddr 192.168.0.0/16 ct state new add @set_table_lan_connlimit_600_v4 { ip saddr ct count over 600 } counter name "counter_table_lan_connlimit_over_600_drop" drop'  # 6. 限制规则（源IP 192.168.0.0/16）：counter 放在 over 600 判断之后、drop 之前，作用是只对触发连接数超限、将被丢弃的新建连接包进行计数
+nft add rule inet table_lan_connlimit forward 'ip6 saddr 240e:33d::/32 ct state new add @set_table_lan_connlimit_600_v6 { ip6 saddr ct count over 600 } counter name "counter_table_lan_connlimit_over_600_drop" drop'  # 6. 限制规则（源IP 240e:33d::/32）：counter 放在 over 600 判断之后、drop 之前，作用是只对触发连接数超限、将被丢弃的新建连接包进行计数
+
 # 阻止来自两个不同 ISP 的组播流量互相抵达对方网络：Prevent multicast traffic from two different ISPs from reaching each other
 nft add table bridge filter
 nft add chain bridge filter forward { type filter hook forward priority 0 \; }
